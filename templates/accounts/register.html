@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div style="width:100%;max-width:900px;">
+    <div class="row g-0" style="border-radius:20px;overflow:hidden;box-shadow:0 8px 40px var(--color-shadow-md);">
+      
+      {# Left panel - branding #}
+      <div class="col-lg-5 d-none d-lg-flex" style="background:linear-gradient(135deg,#234B70,#1a3754);flex-direction:column;align-items:center;justify-content:center;padding:3rem 2rem;text-align:center;">
+        <img src="{% static 'images/logo.svg' %}" alt="e-Samanvay Logo" height="80" style="filter:brightness(0) invert(1);margin-bottom:1.5rem;">
+        <h2 style="color:#fff;font-size:1.3rem;font-weight:700;margin-bottom:0.75rem;">Welcome to e-Samanvay</h2>
+        <p style="color:rgba(255,255,255,0.8);font-size:0.875rem;line-height:1.6;margin-bottom:2rem;">One portal for all government services. Apply, track, and manage your applications from anywhere.</p>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;width:100%;">
+          {% for feature in "Register once, access all services:bi-check-circle-fill:Profile data pre-filled automatically:bi-check-circle-fill:Real-time application tracking:bi-check-circle-fill" %}{% endfor %}
+          <div style="display:flex;align-items:center;gap:0.6rem;color:rgba(255,255,255,0.85);font-size:0.85rem;"><i class="bi bi-check-circle-fill" style="color:#6EE7B7;flex-shrink:0;"></i> Register once, access all services</div>
+          <div style="display:flex;align-items:center;gap:0.6rem;color:rgba(255,255,255,0.85);font-size:0.85rem;"><i class="bi bi-check-circle-fill" style="color:#6EE7B7;flex-shrink:0;"></i> Profile data pre-filled automatically</div>
+          <div style="display:flex;align-items:center;gap:0.6rem;color:rgba(255,255,255,0.85);font-size:0.85rem;"><i class="bi bi-check-circle-fill" style="color:#6EE7B7;flex-shrink:0;"></i> Real-time application tracking</div>
+          <div style="display:flex;align-items:center;gap:0.6rem;color:rgba(255,255,255,0.85);font-size:0.85rem;"><i class="bi bi-check-circle-fill" style="color:#6EE7B7;flex-shrink:0;"></i> Secure authentication</div>
+        </div>
+      </div>
+      
+      {# Right panel - form #}
+      <div class="col-lg-7" style="background:var(--color-card);padding:2.5rem;">
+        
+        {# Mobile logo #}
+        <div class="text-center mb-3 d-lg-none">
+          <a href="{% url 'landing' %}"><img src="{% static 'images/logo.svg' %}" alt="e-Samanvay" height="58" class="logo-img"></a>
+        </div>
+        
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <h1 style="font-size:1.4rem;font-weight:700;color:var(--color-primary);">Create Your Account</h1>
+          <button class="theme-toggle" aria-label="Toggle theme">
+            <i class="bi bi-moon icon-moon"></i>
+            <i class="bi bi-sun icon-sun"></i>
+          </button>
+        </div>
+        <p style="font-size:0.875rem;color:var(--color-text-secondary);margin-bottom:1.75rem;">Join e-Samanvay to access integrated government services.</p>
+        
+        <form method="post" novalidate>
+          {% csrf_token %}
+          
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="{{ form.full_name.id_for_label }}">
+                Full Name <span style="color:var(--color-error);">*</span>
+              </label>
+              {{ form.full_name }}
+              {% if form.full_name.errors %}
+              <div style="font-size:0.8rem;color:var(--color-error);margin-top:0.25rem;">{{ form.full_name.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+            
+            <div class="col-sm-6">
+              <label class="form-label" for="{{ form.username.id_for_label }}">
+                Username <span style="color:var(--color-error);">*</span>
+              </label>
+              {{ form.username }}
+              {% if form.username.errors %}
+              <div style="font-size:0.8rem;color:var(--color-error);margin-top:0.25rem;">{{ form.username.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+            
+            <div class="col-sm-6">
+              <label class="form-label" for="{{ form.phone.id_for_label }}">
+                Phone Number <span style="color:var(--color-error);">*</span>
+              </label>
+              {{ form.phone }}
+              {% if form.phone.errors %}
+              <div style="font-size:0.8rem;color:var(--color-error);margin-top:0.25rem;">{{ form.phone.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+            
+            <div class="col-12">
+              <label class="form-label" for="{{ form.email.id_for_label }}">
+                Email Address <span style="color:var(--color-error);">*</span>
+              </label>
+              {{ form.email }}
+              {% if form.email.errors %}
+              <div style="font-size:0.8rem;color:var(--color-error);margin-top:0.25rem;">{{ form.email.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+            
+            <div class="col-sm-6">
+              <label class="form-label" for="{{ form.password1.id_for_label }}">
+                Password <span style="color:var(--color-error);">*</span>
+              </label>
+              <div style="position:relative;">
+                {{ form.password1 }}
+                <button type="button" onclick="togglePwd('id_password1', this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--color-text-secondary);cursor:pointer;padding:4px;">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              {% if form.password1.errors %}
+              <div style="font-size:0.8rem;color:var(--color-error);margin-top:0.25rem;">{{ form.password1.errors|join:", " }}</div>
+              {% endif %}
+              <div style="font-size:0.75rem;color:var(--color-text-secondary);margin-top:0.3rem;">Minimum 8 characters with letters and numbers.</div>
+            </div>
+            
+            <div class="col-sm-6">
+              <label class="form-label" for="{{ form.password2.id_for_label }}">
+                Confirm Password <span style="color:var(--color-error);">*</span>
+              </label>
+              <div style="position:relative;">
+                {{ form.password2 }}
+                <button type="button" onclick="togglePwd('id_password2', this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--color-text-secondary);cursor:pointer;padding:4px;">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              {% if form.password2.errors %}
+              <div style="font-size:0.8rem;color:var(--color-error);margin-top:0.25rem;">{{ form.password2.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+          </div>
+          
+          {% if form.non_field_errors %}
+          <div class="alert-es alert-es-danger mt-3">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            {{ form.non_field_errors|join:" " }}
+          </div>
+          {% endif %}
+          
+          <div style="font-size:0.8rem;color:var(--color-text-secondary);margin:1.25rem 0;padding:0.75rem;background:var(--color-secondary);border-radius:6px;">
+            <i class="bi bi-shield-check me-1"></i>
+            By creating an account, you agree to the Terms of Use and Privacy Policy of the e-Samanvay Portal.
+          </div>
+          
+          <button type="submit" class="btn-primary-es w-100" style="padding:0.7rem;font-size:1rem;justify-content:center;">
+            <i class="bi bi-person-check"></i> Create Account
+          </button>
+          
+          <div class="text-center mt-3" style="font-size:0.875rem;color:var(--color-text-secondary);">
+            Already have an account? <a href="{% url 'login' %}" style="color:var(--color-primary);font-weight:600;">Sign in here</a>
+          </div>
+        </form>
+      </div>
+    </div>
+    
+    <div class="text-center mt-3">
+      <a href="{% url 'landing' %}" style="font-size:0.8rem;color:var(--color-text-secondary);text-decoration:none;">
+        <i class="bi bi-arrow-left me-1"></i> Back to Home
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePwd(id, btn) {
+  const input = document.getElementById(id);
+  if (!input) return;
+  const isText = input.type === 'text';
+  input.type = isText ? 'password' : 'text';
+  btn.innerHTML = isText ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+}
+</script>
+{% endblock %}

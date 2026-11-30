@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section style="padding:4rem 0;background:var(--color-bg);">
+  <div class="container">
+    
+    {# Header #}
+    <div class="row align-items-end mb-4 g-3">
+      <div class="col">
+        <span class="section-label"><i class="bi bi-grid me-1"></i> Government Services</span>
+        <h1 class="section-title text-start mt-1">Services Directory</h1>
+        <p style="color:var(--color-text-secondary);font-size:0.9rem;">Browse and apply for government services offered by all departments through one unified portal.</p>
+      </div>
+      {% if user.is_authenticated %}
+      <div class="col-auto">
+        <a href="{% url 'my_applications' %}" class="btn-secondary-es"><i class="bi bi-file-text"></i> My Applications</a>
+      </div>
+      {% endif %}
+    </div>
+    
+    {# Search & Filter #}
+    <div class="card-es-static mb-4">
+      <form method="get" class="row g-3 align-items-end">
+        <div class="col-sm-6 col-lg-5">
+          <label class="form-label" for="service-search-form">Search Services</label>
+          <div style="position:relative;">
+            <i class="bi bi-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--color-text-secondary);"></i>
+            <input type="text" id="service-search-form" name="q" class="form-control" style="padding-left:2.2rem;" placeholder="Search services or departments..." value="{{ query }}">
+          </div>
+        </div>
+        <div class="col-sm-4 col-lg-3">
+          <label class="form-label" for="dept-filter">Filter by Department</label>
+          <select id="dept-filter" name="department" class="form-select">
+            <option value="">All Departments</option>
+            {% for dept in departments %}
+            <option value="{{ dept.code }}" {% if department_filter == dept.code %}selected{% endif %}>{{ dept.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-auto d-flex gap-2">
+          <button type="submit" class="btn-primary-es"><i class="bi bi-funnel"></i> Filter</button>
+          {% if query or department_filter %}
+          <a href="{% url 'services_list' %}" class="btn-secondary-es"><i class="bi bi-x"></i> Clear</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+    
+    {# Results info #}
+    <div style="font-size:0.875rem;color:var(--color-text-secondary);margin-bottom:1.25rem;">
+      Showing <strong>{{ services|length }}</strong> service{% if services|length != 1 %}s{% endif %}
+      {% if query %} for "<strong>{{ query }}</strong>"{% endif %}
+      {% if department_filter %} in selected department{% endif %}
+    </div>
+    
+    {# Services Grid #}
+    <div class="row g-4" id="services-grid">
+      {% for service in services %}
+      <div class="col-sm-6 col-lg-4 service-card-wrap">
+        <div class="service-card h-100">
+          <div class="service-card-icon">
+            <i class="bi {{ service.icon }}"></i>
+          </div>
+          <div class="service-card-dept">
+            <i class="bi bi-building me-1"></i>{{ service.department.name }}
+          </div>
+          <div class="service-card-title">{{ service.name }}</div>
+          <p class="service-card-desc">{{ service.description }}</p>
+          
+          {% if service.eligibility %}
+          <div style="background:var(--color-secondary);border-radius:6px;padding:0.6rem 0.75rem;margin-bottom:0.75rem;font-size:0.78rem;color:var(--color-text-secondary);">
+            <i class="bi bi-check2-circle me-1" style="color:var(--color-teal);"></i>
+            <strong>Eligibility:</strong> {{ service.eligibility|truncatewords:15 }}
+          </div>
+          {% endif %}
+          
+          <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.78rem;color:var(--color-text-secondary);margin-bottom:1rem;">
+            <i class="bi bi-clock me-1"></i> Processing: {{ service.processing_time }}
+          </div>
+          
+          <div class="mt-auto">
+            {% if user.is_authenticated %}
+            <a href="{% url 'apply_service' service.id %}" class="btn-primary-es w-100" style="justify-content:center;">
+              <i class="bi bi-send"></i> Apply Now
+            </a>
+            {% else %}
+            <a href="{% url 'login' %}?next={% url 'apply_service' service.id %}" class="btn-primary-es w-100" style="justify-content:center;">
+              <i class="bi bi-box-arrow-in-right"></i> Login to Apply
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="empty-state">
+          <div class="empty-state-icon"><i class="bi bi-search"></i></div>
+          <div class="empty-state-title">No Services Found</div>
+          <p style="font-size:0.875rem;color:var(--color-text-secondary);">
+            {% if query %}No services match "<strong>{{ query }}</strong>". Try a different search term.{% else %}No services are currently available. Please check back later.{% endif %}
+          </p>
+          {% if query %}
+          <a href="{% url 'services_list' %}" class="btn-secondary-es mt-2"><i class="bi bi-arrow-left"></i> Clear Search</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base_dashboard.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <h1 style="font-size:1.4rem;font-weight:700;color:var(--color-primary);">Notifications</h1>
+    <p style="font-size:0.875rem;color:var(--color-text-secondary);margin:0;">Updates on your applications and departmental verifications.</p>
+  </div>
+  {% if unread_count > 0 %}
+  <a href="{% url 'mark_all_notifications_read' %}" class="btn-secondary-es">
+    <i class="bi bi-check2-all"></i> Mark All as Read ({{ unread_count }})
+  </a>
+  {% endif %}
+</div>
+
+<div class="card-es-static" style="padding:0;overflow:hidden;">
+  {% if notifications %}
+  <div>
+    {% for notif in notifications %}
+    <div id="notif-{{ notif.id }}" class="{% if not notif.is_read %}unread{% endif %}" style="padding:1.15rem 1.5rem;border-bottom:1px solid var(--color-border);display:flex;align-items:flex-start;gap:1rem;{% if not notif.is_read %}background:var(--color-secondary);{% endif %}">
+      <div style="width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:{% if notif.notification_type == 'success' %}#D1FAE5;color:#27845A;{% elif notif.notification_type == 'error' %}#FEE2E2;color:#C55353;{% elif notif.notification_type == 'warning' %}#FEF3C7;color:#C58B37;{% else %}#DBEAFE;color:#234B70;{% endif %}">
+        <i class="bi bi-{% if notif.notification_type == 'success' %}check-circle{% elif notif.notification_type == 'error' %}x-circle{% elif notif.notification_type == 'warning' %}exclamation-triangle{% else %}bell{% endif %}"></i>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+          <div style="font-weight:600;font-size:0.95rem;color:var(--color-text);">
+            {{ notif.title }}
+            {% if not notif.is_read %}
+            <span class="unread-dot badge-es badge-submitted ms-2">New</span>
+            {% endif %}
+          </div>
+          <div style="font-size:0.78rem;color:var(--color-text-secondary);">{{ notif.created_at|date:"d M Y, g:i A" }}</div>
+        </div>
+        <p style="font-size:0.875rem;color:var(--color-text-secondary);margin:0.35rem 0 0.5rem;">{{ notif.message }}</p>
+        <div class="d-flex gap-2 flex-wrap">
+          {% if notif.related_application_id %}
+          <a href="{% url 'application_detail' notif.related_application_id %}" class="btn-secondary-es" style="font-size:0.78rem;padding:0.25rem 0.7rem;">
+            <i class="bi bi-eye"></i> View Application
+          </a>
+          {% endif %}
+          {% if not notif.is_read %}
+          <button type="button" data-mark-read="{{ notif.id }}" class="btn-secondary-es" style="font-size:0.78rem;padding:0.25rem 0.7rem;">
+            <i class="bi bi-check2"></i> Mark as Read
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="bi bi-bell-slash"></i></div>
+    <div class="empty-state-title">No Notifications</div>
+    <p style="font-size:0.875rem;color:var(--color-text-secondary);margin:0;">You're all caught up! Notifications will appear here when your applications are updated.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

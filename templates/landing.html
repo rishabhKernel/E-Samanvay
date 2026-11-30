@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+{# ===== HERO ===== #}
+<section class="hero-section">
+  <div class="container position-relative" style="z-index:1;">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <div class="hero-badge">
+          <i class="bi bi-shield-check"></i> Unified Digital Government Services Portal
+        </div>
+        <h1 class="hero-title">Government Services,<br>Connected for Every Citizen.</h1>
+        <p class="hero-subtitle">Access multiple government services, submit applications, and track their progress through one integrated digital platform. Powered by interoperable departmental systems.</p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'services_list' %}" class="btn-primary-es" style="background:#fff;color:#234B70!important;padding:0.65rem 1.5rem;font-size:1rem;">
+            <i class="bi bi-grid"></i> Explore Services
+          </a>
+          <a href="{% url 'login' %}" class="btn-secondary-es" style="background:rgba(255,255,255,0.1);color:#fff!important;border-color:rgba(255,255,255,0.3);padding:0.65rem 1.5rem;font-size:1rem;">
+            <i class="bi bi-person"></i> Citizen Login
+          </a>
+        </div>
+        <div class="d-flex flex-wrap gap-4 mt-4">
+          <div style="color:rgba(255,255,255,0.8);font-size:0.875rem;display:flex;align-items:center;gap:0.4rem;">
+            <i class="bi bi-check-circle-fill" style="color:#6EE7B7;"></i> Unified Portal
+          </div>
+          <div style="color:rgba(255,255,255,0.8);font-size:0.875rem;display:flex;align-items:center;gap:0.4rem;">
+            <i class="bi bi-check-circle-fill" style="color:#6EE7B7;"></i> Real-Time Tracking
+          </div>
+          <div style="color:rgba(255,255,255,0.8);font-size:0.875rem;display:flex;align-items:center;gap:0.4rem;">
+            <i class="bi bi-check-circle-fill" style="color:#6EE7B7;"></i> Integrated APIs
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block text-center">
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:2rem;backdrop-filter:blur(10px);">
+          <div class="row g-3">
+            <div class="col-6">
+              <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:1.25rem;text-align:center;">
+                <i class="bi bi-file-text-fill" style="font-size:2rem;color:#AFCBE4;"></i>
+                <div style="color:#fff;font-size:1.5rem;font-weight:700;margin-top:0.5rem;">6+</div>
+                <div style="color:rgba(255,255,255,0.7);font-size:0.78rem;">Services</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:1.25rem;text-align:center;">
+                <i class="bi bi-building" style="font-size:2rem;color:#7bb5aa;"></i>
+                <div style="color:#fff;font-size:1.5rem;font-weight:700;margin-top:0.5rem;">5</div>
+                <div style="color:rgba(255,255,255,0.7);font-size:0.78rem;">Departments</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:1.25rem;text-align:center;">
+                <i class="bi bi-diagram-3-fill" style="font-size:2rem;color:#AFCBE4;"></i>
+                <div style="color:#fff;font-size:1.5rem;font-weight:700;margin-top:0.5rem;">REST</div>
+                <div style="color:rgba(255,255,255,0.7);font-size:0.78rem;">APIs</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:1.25rem;text-align:center;">
+                <i class="bi bi-shield-check" style="font-size:2rem;color:#7bb5aa;"></i>
+                <div style="color:#fff;font-size:1.5rem;font-weight:700;margin-top:0.5rem;">Secure</div>
+                <div style="color:rgba(255,255,255,0.7);font-size:0.78rem;">Auth</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ===== SERVICES PREVIEW ===== #}
+<section style="padding:5rem 0;background:var(--color-bg);">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label"><i class="bi bi-grid me-1"></i> Government Services</span>
+      <h2 class="section-title">Access Services from Multiple Departments</h2>
+      <p class="section-desc">All major government services available through one unified portal. Submit applications, upload documents, and track your status in real time.</p>
+    </div>
+    
+    <div class="row g-4">
+      {% for service in services %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="service-card">
+          <div class="service-card-icon">
+            <i class="bi {{ service.icon }}"></i>
+          </div>
+          <div class="service-card-dept">{{ service.department.name }}</div>
+          <div class="service-card-title">{{ service.name }}</div>
+          <p class="service-card-desc">{{ service.description|truncatewords:20 }}</p>
+          <a href="{% url 'services_list' %}" class="btn-secondary-es" style="font-size:0.85rem;padding:0.4rem 1rem;">
+            <i class="bi bi-arrow-right"></i> Learn More
+          </a>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center" style="padding:2rem;color:var(--color-text-secondary);">
+        <p>Services are currently being updated. Please check back shortly.</p>
+        <a href="{% url 'register' %}" class="btn-primary-es mt-2">Get Started</a>
+      </div>
+      {% endfor %}
+    </div>
+    
+    <div class="text-center mt-4">
+      <a href="{% url 'services_list' %}" class="btn-primary-es" style="padding:0.65rem 2rem;font-size:0.95rem;">
+        <i class="bi bi-grid"></i> View All Services
+      </a>
+    </div>
+  </div>
+</section>
+
+{# ===== HOW IT WORKS ===== #}
+<section style="padding:5rem 0;background:var(--color-secondary);">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label"><i class="bi bi-info-circle me-1"></i> Process</span>
+      <h2 class="section-title">How e-Samanvay Works</h2>
+      <p class="section-desc">A simple four-step process to access government services from anywhere, anytime.</p>
+    </div>
+    
+    <div class="row g-4">
+      {% for step in "1234" %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="card-es-static text-center" style="height:100%;">
+          {% if forloop.counter == 1 %}
+          <div class="step-number" style="margin:0 auto 1rem;">1</div>
+          <div class="step-title">Register or Login</div>
+          <p class="step-desc" style="color:var(--color-text-secondary);font-size:0.875rem;margin-top:0.5rem;">Create your citizen account or log in to the portal to access all services.</p>
+          {% elif forloop.counter == 2 %}
+          <div class="step-number" style="margin:0 auto 1rem;">2</div>
+          <div class="step-title">Choose a Service</div>
+          <p class="step-desc" style="color:var(--color-text-secondary);font-size:0.875rem;margin-top:0.5rem;">Browse the services directory and select the government service you need.</p>
+          {% elif forloop.counter == 3 %}
+          <div class="step-number" style="margin:0 auto 1rem;">3</div>
+          <div class="step-title">Submit Application</div>
+          <p class="step-desc" style="color:var(--color-text-secondary);font-size:0.875rem;margin-top:0.5rem;">Fill in the form – your profile data is pre-filled automatically to save your time.</p>
+          {% else %}
+          <div class="step-number" style="margin:0 auto 1rem;">4</div>
+          <div class="step-title">Track Your Application</div>
+          <p class="step-desc" style="color:var(--color-text-secondary);font-size:0.875rem;margin-top:0.5rem;">Monitor your application's status and receive notifications at every stage.</p>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ===== WHY e-SAMANVAY ===== #}
+<section style="padding:5rem 0;background:var(--color-bg);">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5">
+        <span class="section-label"><i class="bi bi-star me-1"></i> Why Choose Us</span>
+        <h2 class="section-title text-start mt-2">Solving the Problem of Fragmented Government Services</h2>
+        <p style="color:var(--color-text-secondary);font-size:0.95rem;line-height:1.7;">
+          Different government departments maintain separate platforms that do not communicate effectively. This leads to repeated data entry, duplicate records, and delays. e-Samanvay unifies these services on one integrated platform.
+        </p>
+        <a href="{% url 'register' %}" class="btn-primary-es mt-3" style="padding:0.65rem 1.5rem;">
+          <i class="bi bi-person-plus"></i> Register Now
+        </a>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="card-es-static d-flex gap-3 align-items-start">
+              <div style="width:40px;height:40px;background:var(--color-secondary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--color-primary);font-size:1.2rem;flex-shrink:0;"><i class="bi bi-layout-text-window-reverse"></i></div>
+              <div><div style="font-weight:600;font-size:0.925rem;color:var(--color-text);">Unified Service Access</div><div style="font-size:0.8rem;color:var(--color-text-secondary);margin-top:0.2rem;">One portal for all government services</div></div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="card-es-static d-flex gap-3 align-items-start">
+              <div style="width:40px;height:40px;background:var(--color-secondary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--color-primary);font-size:1.2rem;flex-shrink:0;"><i class="bi bi-database-check"></i></div>
+              <div><div style="font-weight:600;font-size:0.925rem;color:var(--color-text);">No Repeated Data Entry</div><div style="font-size:0.8rem;color:var(--color-text-secondary);margin-top:0.2rem;">Profile pre-filled across applications</div></div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="card-es-static d-flex gap-3 align-items-start">
+              <div style="width:40px;height:40px;background:var(--color-secondary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--color-primary);font-size:1.2rem;flex-shrink:0;"><i class="bi bi-diagram-3"></i></div>
+              <div><div style="font-weight:600;font-size:0.925rem;color:var(--color-text);">Live API Integration</div><div style="font-size:0.8rem;color:var(--color-text-secondary);margin-top:0.2rem;">Departments exchange data via REST APIs</div></div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="card-es-static d-flex gap-3 align-items-start">
+              <div style="width:40px;height:40px;background:var(--color-secondary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--color-primary);font-size:1.2rem;flex-shrink:0;"><i class="bi bi-eye"></i></div>
+              <div><div style="font-weight:600;font-size:0.925rem;color:var(--color-text);">Transparent Tracking</div><div style="font-size:0.8rem;color:var(--color-text-secondary);margin-top:0.2rem;">Real-time status at every stage</div></div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="card-es-static d-flex gap-3 align-items-start">
+              <div style="width:40px;height:40px;background:var(--color-secondary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--color-primary);font-size:1.2rem;flex-shrink:0;"><i class="bi bi-person-check"></i></div>
+              <div><div style="font-weight:600;font-size:0.925rem;color:var(--color-text);">Centralized Profile</div><div style="font-size:0.8rem;color:var(--color-text-secondary);margin-top:0.2rem;">One identity shared across departments</div></div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="card-es-static d-flex gap-3 align-items-start">
+              <div style="width:40px;height:40px;background:var(--color-secondary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--color-primary);font-size:1.2rem;flex-shrink:0;"><i class="bi bi-shield-lock"></i></div>
+              <div><div style="font-weight:600;font-size:0.925rem;color:var(--color-text);">Secure & Reliable</div><div style="font-size:0.8rem;color:var(--color-text-secondary);margin-top:0.2rem;">Django authentication & CSRF protection</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ===== CTA ===== #}
+<section style="background:var(--color-primary);padding:4rem 0;text-align:center;">
+  <div class="container">
+    <h2 style="color:#fff;font-size:1.8rem;font-weight:700;margin-bottom:0.75rem;">Ready to Access Government Services?</h2>
+    <p style="color:rgba(255,255,255,0.85);font-size:1rem;margin-bottom:2rem;">Join e-Samanvay today. Register once, access all services.</p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="{% url 'register' %}" style="background:#fff;color:#234B70;padding:0.65rem 2rem;border-radius:6px;font-weight:700;text-decoration:none;font-size:0.95rem;display:inline-flex;align-items:center;gap:0.4rem;">
+        <i class="bi bi-person-plus"></i> Create Account
+      </a>
+      <a href="{% url 'login' %}" style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.3);padding:0.65rem 2rem;border-radius:6px;font-weight:600;text-decoration:none;font-size:0.95rem;display:inline-flex;align-items:center;gap:0.4rem;">
+        <i class="bi bi-box-arrow-in-right"></i> Login
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

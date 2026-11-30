@@ -1,0 +1,231 @@
+{% extends "base_dashboard.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <h1 style="font-size:1.5rem;font-weight:700;color:var(--color-primary);">
+      {% if profile and profile.role == 'official' and profile.department %}
+      {{ profile.department.name }} — Official Dashboard
+      {% else %}
+      Administrator &amp; Official Dashboard
+      {% endif %}
+    </h1>
+    <p style="font-size:0.875rem;color:var(--color-text-secondary);margin:0;">
+      Review, verify, and process citizen applications across integrated departments.
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'integration_dashboard' %}" class="btn-secondary-es">
+      <i class="bi bi-diagram-3"></i> Integration Monitor
+    </a>
+    {% if user.is_staff %}
+    <a href="/admin/" class="btn-primary-es">
+      <i class="bi bi-gear"></i> Django Admin
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+{# Overview Stats #}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl">
+    <div class="stat-card">
+      <div class="stat-card-icon" style="background:var(--color-secondary);color:var(--color-primary);"><i class="bi bi-people"></i></div>
+      <div>
+        <div class="stat-card-value">{{ total_citizens }}</div>
+        <div class="stat-card-label">Registered Citizens</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl">
+    <div class="stat-card">
+      <div class="stat-card-icon" style="background:#EFF6FF;color:#3B82F6;"><i class="bi bi-file-earmark-text"></i></div>
+      <div>
+        <div class="stat-card-value">{{ total_apps }}</div>
+        <div class="stat-card-label">Total Applications</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl">
+    <div class="stat-card">
+      <div class="stat-card-icon" style="background:#FEF3C7;color:#D97706;"><i class="bi bi-hourglass-split"></i></div>
+      <div>
+        <div class="stat-card-value" style="color:#D97706;">{{ pending_apps }}</div>
+        <div class="stat-card-label">Pending Review</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl">
+    <div class="stat-card">
+      <div class="stat-card-icon" style="background:#D1FAE5;color:#27845A;"><i class="bi bi-check-circle"></i></div>
+      <div>
+        <div class="stat-card-value" style="color:#27845A;">{{ approved_apps }}</div>
+        <div class="stat-card-label">Approved</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl">
+    <div class="stat-card">
+      <div class="stat-card-icon" style="background:#FEE2E2;color:#C55353;"><i class="bi bi-x-circle"></i></div>
+      <div>
+        <div class="stat-card-value" style="color:#C55353;">{{ rejected_apps }}</div>
+        <div class="stat-card-label">Rejected</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Department-wise & Integration Summary #}
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="card-es-static h-100">
+      <h2 style="font-size:1rem;font-weight:700;color:var(--color-text);margin-bottom:1rem;">
+        <i class="bi bi-building me-2" style="color:var(--color-primary);"></i>Department-wise Application Statistics
+      </h2>
+      <div style="overflow-x:auto;">
+        <table class="table-es" style="margin:0;">
+          <thead>
+            <tr>
+              <th>Department</th>
+              <th>Code</th>
+              <th>Total Applications</th>
+              <th>Approved</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for dept in dept_stats %}
+            <tr>
+              <td style="font-weight:600;"><i class="bi {{ dept.icon }} me-2" style="color:var(--color-primary);"></i>{{ dept.name }}</td>
+              <td><span style="font-family:monospace;font-size:0.8rem;color:var(--color-teal);">{{ dept.code }}</span></td>
+              <td>{{ dept.app_count }}</td>
+              <td><span class="badge-es badge-approved">{{ dept.approved_count }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card-es-static h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 style="font-size:1rem;font-weight:700;color:var(--color-text);margin:0;">
+          <i class="bi bi-diagram-3 me-2" style="color:var(--color-primary);"></i>Recent Integration Activity
+        </h2>
+        <a href="{% url 'integration_dashboard' %}" style="font-size:0.8rem;">View all</a>
+      </div>
+      {% if recent_integrations %}
+      <div>
+        {% for log in recent_integrations %}
+        <div class="log-entry">
+          <div class="log-status-dot {% if log.is_success %}success{% else %}failed{% endif %}"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:600;font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ log.target_system }}</div>
+            <div style="font-size:0.75rem;color:var(--color-text-secondary);font-family:monospace;">{{ log.method }} {{ log.api_endpoint }}</div>
+          </div>
+          <span class="badge-es {% if log.is_success %}badge-connected{% else %}badge-rejected{% endif %}">{{ log.http_status_code }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="font-size:0.85rem;color:var(--color-text-secondary);">No integration logs recorded yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{# Filter Applications #}
+<div class="card-es-static mb-4">
+  <form method="get" class="row g-3 align-items-end">
+    <div class="col-sm-5 col-lg-4">
+      <label class="form-label">Search Applications</label>
+      <input type="text" name="q" class="form-control" placeholder="Reference, citizen, or service..." value="{{ query }}">
+    </div>
+    <div class="col-sm-3 col-lg-3">
+      <label class="form-label">Status</label>
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if not profile or profile.role == 'admin' or not profile.department %}
+    <div class="col-sm-3 col-lg-3">
+      <label class="form-label">Department</label>
+      <select name="department" class="form-select">
+        <option value="">All Departments</option>
+        {% for dept in departments %}
+        <option value="{{ dept.code }}" {% if dept_filter == dept.code %}selected{% endif %}>{{ dept.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="col-auto d-flex gap-2">
+      <button type="submit" class="btn-primary-es"><i class="bi bi-funnel"></i> Filter</button>
+      {% if query or status_filter or dept_filter %}
+      <a href="{% url 'admin_dashboard' %}" class="btn-secondary-es"><i class="bi bi-x"></i></a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+{# Applications Table #}
+<div class="card-es-static" style="padding:0;overflow:hidden;">
+  <div style="padding:1.15rem 1.5rem;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+    <h2 style="font-size:1rem;font-weight:700;margin:0;">
+      <i class="bi bi-inbox me-2" style="color:var(--color-primary);"></i>Applications Queue ({{ applications|length }})
+    </h2>
+  </div>
+
+  {% if applications %}
+  <div style="overflow-x:auto;">
+    <table class="table-es" style="margin:0;">
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Citizen</th>
+          <th>Service</th>
+          <th>Department</th>
+          <th>Submitted</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td style="font-family:monospace;font-weight:700;color:var(--color-primary);">{{ app.reference_number }}</td>
+          <td>
+            <div style="font-weight:600;font-size:0.875rem;">{{ app.citizen.get_full_name|default:app.citizen.username }}</div>
+            <div style="font-size:0.75rem;color:var(--color-text-secondary);font-family:monospace;">{{ app.citizen.citizen_profile.citizen_id }}</div>
+          </td>
+          <td style="font-weight:500;">{{ app.service.name }}</td>
+          <td style="font-size:0.82rem;color:var(--color-text-secondary);">{{ app.service.department.name }}</td>
+          <td style="font-size:0.82rem;color:var(--color-text-secondary);">{{ app.submitted_at|date:"d M Y" }}</td>
+          <td><span class="badge-es badge-{{ app.status }}">{{ app.get_status_display }}</span></td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'process_application' app.id %}" class="btn-primary-es" style="font-size:0.78rem;padding:0.3rem 0.75rem;">
+                <i class="bi bi-pencil-square"></i> Process
+              </a>
+              <a href="{% url 'application_detail' app.id %}" class="btn-secondary-es" style="font-size:0.78rem;padding:0.3rem 0.65rem;" title="View Details">
+                <i class="bi bi-eye"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
+    <div class="empty-state-title">No Applications Found</div>
+    <p style="font-size:0.875rem;color:var(--color-text-secondary);margin:0;">No applications match your current filter criteria.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends "base_dashboard.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <h1 style="font-size:1.5rem;font-weight:700;color:var(--color-primary);">
+      <i class="bi bi-diagram-3 me-2"></i>Interoperability &amp; Integration Dashboard
+    </h1>
+    <p style="font-size:0.875rem;color:var(--color-text-secondary);margin:0;">
+      Real-time monitoring of REST API communication across connected departmental systems.
+    </p>
+  </div>
+  <span class="badge-es badge-connected" style="font-size:0.8rem;padding:0.4em 0.9em;">
+    <i class="bi bi-shield-check me-1"></i> Interoperability Layer Active
+  </span>
+</div>
+
+{# Summary Stats #}
+<div class="row g-3 mb-4" id="integration-stats">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-card-icon" style="background:var(--color-secondary);color:var(--color-primary);"><i class="bi bi-building"></i></div>
+      <div>
+        <div class="stat-card-value">{{ dept_statuses|length }}</div>
+        <div class="stat-card-label">Connected Departments</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-card-icon" style="background:#EFF6FF;color:#3B82F6;"><i class="bi bi-arrow-left-right"></i></div>
+      <div>
+        <div class="stat-card-value">{{ total_logs }}</div>
+        <div class="stat-card-label">Total Data Exchanges</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-card-icon" style="background:#D1FAE5;color:#27845A;"><i class="bi bi-check-circle"></i></div>
+      <div>
+        <div class="stat-card-value" style="color:#27845A;">{{ success_logs }}</div>
+        <div class="stat-card-label">Successful Requests</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-card-icon" style="background:#FEE2E2;color:#C55353;"><i class="bi bi-x-circle"></i></div>
+      <div>
+        <div class="stat-card-value" style="color:#C55353;">{{ failed_logs }}</div>
+        <div class="stat-card-label">Failed Requests ({{ success_rate }}% OK)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Department Connection Cards + Chart #}
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <h2 style="font-size:1.05rem;font-weight:700;color:var(--color-text);margin-bottom:1rem;">
+      Departmental System Endpoints
+    </h2>
+    <div class="row g-3">
+      {% for item in dept_statuses %}
+      <div class="col-md-6">
+        <div class="dept-status-card h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <div style="width:36px;height:36px;background:var(--color-secondary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--color-primary);">
+                <i class="bi {{ item.department.icon }}"></i>
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:0.925rem;">{{ item.department.name }}</div>
+                <div style="font-size:0.75rem;font-family:monospace;color:var(--color-text-secondary);">{{ item.department.api_endpoint }}</div>
+              </div>
+            </div>
+            <span class="badge-es badge-{{ item.status }}">
+              <span class="dept-status-indicator {{ item.status }}" data-dept-status="{{ item.department.id }}"></span>
+              <span data-dept-status-text="{{ item.department.id }}">{{ item.status|title }}</span>
+            </span>
+          </div>
+
+          <div style="font-size:0.8rem;color:var(--color-text-secondary);margin:0.5rem 0 1rem;">
+            <div>Requests: <strong>{{ item.total_requests }}</strong> · Success Rate: <strong>{{ item.success_rate }}%</strong></div>
+            <div>Last Sync: <strong>{% if item.last_sync %}{{ item.last_sync|timesince }} ago{% else %}Never{% endif %}</strong></div>
+          </div>
+
+          <div class="mt-auto">
+            <button type="button" class="btn-primary-es w-100" style="justify-content:center;font-size:0.825rem;" data-test-integration="{{ item.department.id }}">
+              <i class="bi bi-plug me-1"></i> Test Integration
+            </button>
+            <div id="result-{{ item.department.id }}" class="mt-2" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card-es-static mb-3">
+      <h2 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">
+        <i class="bi bi-bar-chart me-2" style="color:var(--color-primary);"></i>API Request Health
+      </h2>
+      <div style="height:220px;position:relative;">
+        <canvas id="integrationChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card-es-static" style="border-left:3px solid var(--color-primary);">
+      <h3 style="font-size:0.9rem;font-weight:700;color:var(--color-primary);margin-bottom:0.5rem;">
+        <i class="bi bi-code-slash me-1"></i>Available REST Endpoints
+      </h3>
+      <ul style="font-size:0.78rem;font-family:monospace;color:var(--color-text-secondary);padding-left:1.1rem;margin:0;line-height:1.8;">
+        <li>GET /api/departments/</li>
+        <li>GET /api/citizens/</li>
+        <li>GET /api/verify-identity/&lt;id&gt;/</li>
+        <li>GET /api/verify-income/&lt;id&gt;/</li>
+        <li>GET /api/applications/</li>
+        <li>GET /api/integration-logs/</li>
+        <li>POST /api/test-integration/&lt;id&gt;/</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+{# Recent Integration Logs Table #}
+<div class="card-es-static" style="padding:0;overflow:hidden;">
+  <div style="padding:1.15rem 1.5rem;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+    <h2 style="font-size:1rem;font-weight:700;margin:0;">
+      <i class="bi bi-journal-text me-2" style="color:var(--color-primary);"></i>Recent Integration Logs
+    </h2>
+    <span style="font-size:0.8rem;color:var(--color-text-secondary);">Showing latest {{ recent_logs|length }} records</span>
+  </div>
+  {% if recent_logs %}
+  <div style="overflow-x:auto;">
+    <table class="table-es" style="margin:0;">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Target System</th>
+          <th>Method &amp; Endpoint</th>
+          <th>Status</th>
+          <th>Latency</th>
+          <th>Summary</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in recent_logs %}
+        <tr>
+          <td style="font-size:0.8rem;color:var(--color-text-secondary);white-space:nowrap;">{{ log.request_timestamp|date:"d M, H:i:s" }}</td>
+          <td style="font-weight:600;font-size:0.85rem;">{{ log.target_system }}</td>
+          <td style="font-family:monospace;font-size:0.78rem;">
+            <span class="badge-es badge-submitted">{{ log.method }}</span> {{ log.api_endpoint }}
+          </td>
+          <td>
+            {% if log.is_success %}
+            <span class="badge-es badge-connected">{{ log.http_status_code }} OK</span>
+            {% else %}
+            <span class="badge-es badge-rejected">{{ log.http_status_code }} ERR</span>
+            {% endif %}
+          </td>
+          <td style="font-size:0.8rem;font-family:monospace;">
+            {% if log.response_time_ms is not None %}{{ log.response_time_ms }} ms{% else %}-{% endif %}
+          </td>
+          <td style="font-size:0.8rem;color:var(--color-text-secondary);max-width:280px;">
+            {{ log.response_summary|default:log.error_details|truncatewords:14 }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="bi bi-diagram-3"></i></div>
+    <div class="empty-state-title">No Integration Logs Yet</div>
+    <p style="font-size:0.875rem;color:var(--color-text-secondary);margin:0;">Click "Test Integration" on any department card above to trigger a live API health check.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const ctx = document.getElementById('integrationChart');
+  if (ctx && typeof Chart !== 'undefined') {
+    initIntegrationChart(ctx, {{ success_logs|default:0 }}, {{ failed_logs|default:0 }});
+  }
+});
+</script>
+{% endblock %}

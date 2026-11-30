@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div style="width:100%;max-width:900px;">
+    <div class="row g-0" style="border-radius:20px;overflow:hidden;box-shadow:0 8px 40px var(--color-shadow-md);">
+      
+      {# Left panel - branding #}
+      <div class="col-lg-5 d-none d-lg-flex" style="background:linear-gradient(135deg,#234B70,#1a3754);flex-direction:column;align-items:center;justify-content:center;padding:3rem 2rem;text-align:center;">
+        <img src="{% static 'images/logo.svg' %}" alt="e-Samanvay Logo" height="80" style="filter:brightness(0) invert(1);margin-bottom:2rem;">
+        <h2 style="color:#fff;font-size:1.35rem;font-weight:700;margin-bottom:0.75rem;">Welcome Back</h2>
+        <p style="color:rgba(255,255,255,0.85);font-size:0.9rem;line-height:1.6;margin-bottom:1.5rem;">Sign in to access your government services, track applications, and manage your citizen profile.</p>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;width:100%;text-align:left;margin-top:0.5rem;">
+          <div style="display:flex;align-items:center;gap:0.6rem;color:rgba(255,255,255,0.85);font-size:0.85rem;"><i class="bi bi-shield-check" style="color:#6EE7B7;flex-shrink:0;"></i> Unified citizen authentication</div>
+          <div style="display:flex;align-items:center;gap:0.6rem;color:rgba(255,255,255,0.85);font-size:0.85rem;"><i class="bi bi-clock-history" style="color:#6EE7B7;flex-shrink:0;"></i> Real-time application tracking</div>
+          <div style="display:flex;align-items:center;gap:0.6rem;color:rgba(255,255,255,0.85);font-size:0.85rem;"><i class="bi bi-diagram-3" style="color:#6EE7B7;flex-shrink:0;"></i> Connected departmental services</div>
+        </div>
+      </div>
+      
+      {# Right panel - form #}
+      <div class="col-lg-7" style="background:var(--color-card);padding:2.5rem;">
+        
+        {# Mobile logo #}
+        <div class="text-center mb-3 d-lg-none">
+          <a href="{% url 'landing' %}"><img src="{% static 'images/logo.svg' %}" alt="e-Samanvay" height="58" class="logo-img"></a>
+        </div>
+        
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <h1 style="font-size:1.4rem;font-weight:700;color:var(--color-primary);">Sign In</h1>
+          <button class="theme-toggle" aria-label="Toggle theme">
+            <i class="bi bi-moon icon-moon"></i>
+            <i class="bi bi-sun icon-sun"></i>
+          </button>
+        </div>
+        <p style="font-size:0.875rem;color:var(--color-text-secondary);margin-bottom:2rem;">Enter your credentials to access your e-Samanvay account.</p>
+        
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert-es alert-es-{{ message.tags }} mb-3">
+          <i class="bi bi-{% if message.tags == 'danger' %}x-circle-fill{% else %}info-circle-fill{% endif %}"></i>
+          {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        
+        <form method="post" novalidate>
+          {% csrf_token %}
+          
+          <div class="mb-3">
+            <label class="form-label" for="username">Username or Email <span style="color:var(--color-error);">*</span></label>
+            <div style="position:relative;">
+              <i class="bi bi-person" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--color-text-secondary);"></i>
+              <input type="text" id="username" name="username" class="form-control" style="padding-left:2.2rem;" placeholder="Enter your username or email" required autofocus value="{{ request.POST.username }}">
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label" for="password">Password <span style="color:var(--color-error);">*</span></label>
+            <div style="position:relative;">
+              <i class="bi bi-lock" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--color-text-secondary);"></i>
+              <input type="password" id="password" name="password" class="form-control" style="padding-left:2.2rem;" placeholder="Enter your password" required>
+              <button type="button" onclick="togglePwd('password', this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--color-text-secondary);cursor:pointer;padding:4px;">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+          
+          <div class="d-flex align-items-center justify-content-between mb-3" style="font-size:0.875rem;">
+            <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;color:var(--color-text-secondary);">
+              <input type="checkbox" name="remember_me" class="form-check-input" style="margin:0;"> Remember me
+            </label>
+            <a href="#" style="color:var(--color-primary);font-weight:500;">Forgot password?</a>
+          </div>
+          
+          <button type="submit" class="btn-primary-es w-100" style="padding:0.7rem;font-size:1rem;justify-content:center;">
+            <i class="bi bi-box-arrow-in-right"></i> Sign In
+          </button>
+          
+          <div class="text-center mt-3" style="font-size:0.875rem;color:var(--color-text-secondary);">
+            Don't have an account? <a href="{% url 'register' %}" style="color:var(--color-primary);font-weight:600;">Register here</a>
+          </div>
+        </form>
+      </div>
+    </div>
+    
+    <div class="text-center mt-3">
+      <a href="{% url 'landing' %}" style="font-size:0.8rem;color:var(--color-text-secondary);text-decoration:none;">
+        <i class="bi bi-arrow-left me-1"></i> Back to Home
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePwd(id, btn) {
+  const input = document.getElementById(id);
+  if (!input) return;
+  const isText = input.type === 'text';
+  input.type = isText ? 'password' : 'text';
+  btn.innerHTML = isText ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+}
+</script>
+{% endblock %}

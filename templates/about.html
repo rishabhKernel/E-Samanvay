@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<section style="padding:4rem 0;background:var(--color-bg);">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <span class="section-label"><i class="bi bi-info-circle me-1"></i> About e-Samanvay</span>
+        <h1 class="section-title text-start mt-2 mb-3">Integrated Government Services &amp; Interoperability Portal</h1>
+        <p style="font-size:1.05rem;color:var(--color-text-secondary);line-height:1.7;margin-bottom:2rem;">
+          <strong>One Citizen. One Portal. Connected Services.</strong> e-Samanvay is a unified digital governance portal enabling independent government departmental systems to communicate, exchange verified citizen data, and deliver seamless public services through a single gateway.
+        </p>
+
+        <div class="row g-4 mb-4">
+          <div class="col-md-6">
+            <div class="card-es-static h-100">
+              <h2 style="font-size:1.1rem;font-weight:700;color:var(--color-primary);margin-bottom:0.75rem;">
+                <i class="bi bi-exclamation-triangle me-2"></i>The Problem
+              </h2>
+              <p style="font-size:0.9rem;color:var(--color-text-secondary);margin:0;line-height:1.6;">
+                Different government departments maintain isolated digital platforms and databases. Because these platforms do not communicate effectively, citizens face repeated data entry, duplicate records, manual verification delays, and a fragmented service experience.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card-es-static h-100">
+              <h2 style="font-size:1.1rem;font-weight:700;color:var(--color-teal);margin-bottom:0.75rem;">
+                <i class="bi bi-lightbulb me-2"></i>Our Solution
+              </h2>
+              <p style="font-size:0.9rem;color:var(--color-text-secondary);margin:0;line-height:1.6;">
+                e-Samanvay provides a centralized citizen profile and REST API interoperability layer. When a citizen applies for a service (such as a scholarship), the portal pre-fills shared profile data and automatically verifies eligibility across connected departmental APIs.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-es-static mb-4">
+          <h2 style="font-size:1.1rem;font-weight:700;color:var(--color-primary);margin-bottom:1rem;">
+            <i class="bi bi-diagram-3 me-2"></i>Connected Departmental Ecosystem
+          </h2>
+          <div class="row g-3">
+            <div class="col-sm-6 col-md-4">
+              <div style="padding:0.75rem;background:var(--color-secondary);border-radius:8px;">
+                <div style="font-weight:600;font-size:0.875rem;color:var(--color-primary);"><i class="bi bi-mortarboard me-1"></i> Education</div>
+                <div style="font-size:0.78rem;color:var(--color-text-secondary);">Scholarship applications &amp; academic verification</div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+              <div style="padding:0.75rem;background:var(--color-secondary);border-radius:8px;">
+                <div style="font-weight:600;font-size:0.875rem;color:var(--color-primary);"><i class="bi bi-bank me-1"></i> Revenue</div>
+                <div style="font-size:0.78rem;color:var(--color-text-secondary);">Income &amp; caste certificates, income verification API</div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+              <div style="padding:0.75rem;background:var(--color-secondary);border-radius:8px;">
+                <div style="font-weight:600;font-size:0.875rem;color:var(--color-primary);"><i class="bi bi-heart-pulse me-1"></i> Health</div>
+                <div style="font-size:0.78rem;color:var(--color-text-secondary);">Public health scheme registration</div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+              <div style="padding:0.75rem;background:var(--color-secondary);border-radius:8px;">
+                <div style="font-weight:600;font-size:0.875rem;color:var(--color-primary);"><i class="bi bi-briefcase me-1"></i> Employment</div>
+                <div style="font-size:0.78rem;color:var(--color-text-secondary);">Employment exchange registration</div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+              <div style="padding:0.75rem;background:var(--color-secondary);border-radius:8px;">
+                <div style="font-weight:600;font-size:0.875rem;color:var(--color-primary);"><i class="bi bi-people me-1"></i> Social Welfare</div>
+                <div style="font-size:0.78rem;color:var(--color-text-secondary);">Pension &amp; welfare benefit schemes</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

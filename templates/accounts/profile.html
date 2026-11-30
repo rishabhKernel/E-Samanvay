@@ -1,0 +1,97 @@
+{% extends "base_dashboard.html" %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card-es-static text-center">
+      <div style="width:80px;height:80px;background:var(--color-secondary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:var(--color-primary);margin:0 auto 1rem;border:3px solid var(--color-border);">
+        {{ user.first_name|first|upper|default:user.username|first|upper }}
+      </div>
+      <h1 style="font-size:1.25rem;font-weight:700;color:var(--color-primary);margin-bottom:0.25rem;">
+        {{ user.get_full_name|default:user.username }}
+      </h1>
+      <div style="font-size:0.85rem;color:var(--color-text-secondary);margin-bottom:0.75rem;">{{ user.email }}</div>
+      <span class="badge-es badge-connected">{{ profile.get_role_display }}</span>
+
+      <hr class="divider-es">
+
+      <div style="text-align:left;font-size:0.85rem;">
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--color-border);">
+          <span style="color:var(--color-text-secondary);">Citizen ID</span>
+          <strong style="font-family:monospace;color:var(--color-primary);">{{ profile.citizen_id }}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--color-border);">
+          <span style="color:var(--color-text-secondary);">Username</span>
+          <strong>{{ user.username }}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--color-border);">
+          <span style="color:var(--color-text-secondary);">Verification</span>
+          <strong style="color:{% if profile.is_verified %}var(--color-success){% else %}var(--color-warning){% endif %};">
+            {% if profile.is_verified %}Verified{% else %}Pending{% endif %}
+          </strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;">
+          <span style="color:var(--color-text-secondary);">Registered On</span>
+          <strong>{{ profile.created_at|date:"d M Y" }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card-es-static">
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--color-primary);margin-bottom:0.35rem;">
+        <i class="bi bi-person-gear me-2"></i>Update Profile Information
+      </h2>
+      <p style="font-size:0.85rem;color:var(--color-text-secondary);margin-bottom:1.5rem;">
+        Your profile data is stored in the shared citizen registry and automatically pre-fills service application forms.
+      </p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.first_name.id_for_label }}">First Name</label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.last_name.id_for_label }}">Last Name</label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.email.id_for_label }}">Email Address</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.phone.id_for_label }}">Phone Number</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.date_of_birth.id_for_label }}">Date of Birth</label>
+            {{ form.date_of_birth }}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.gender.id_for_label }}">Gender</label>
+            {{ form.gender }}
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="{{ form.address.id_for_label }}">Residential Address</label>
+            {{ form.address }}
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn-primary-es">
+            <i class="bi bi-check-lg"></i> Save Changes
+          </button>
+          <a href="{% url 'citizen_dashboard' %}" class="btn-secondary-es">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

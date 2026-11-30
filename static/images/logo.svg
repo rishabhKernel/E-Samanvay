@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 4 196 48" width="220" height="54">
+  <!-- Government pillars symbol -->
+  <g transform="translate(4, 8)">
+    <!-- Roof/pediment -->
+    <polygon points="22,0 2,14 42,14" fill="#234B70"/>
+    <!-- Three pillars -->
+    <rect x="6" y="14" width="6" height="22" fill="#234B70"/>
+    <rect x="17" y="14" width="6" height="22" fill="#234B70"/>
+    <rect x="28" y="14" width="6" height="22" fill="#234B70"/>
+    <!-- Base -->
+    <rect x="2" y="36" width="40" height="4" rx="1" fill="#234B70"/>
+    
+    <!-- Central connectivity node (teal) -->
+    <circle cx="22" cy="23" r="4.5" fill="#517C73"/>
+    
+    <!-- Connection lines radiating from node -->
+    <line x1="22" y1="23" x2="10" y2="17" stroke="#517C73" stroke-width="1.2" stroke-dasharray="2,1" opacity="0.7"/>
+    <line x1="22" y1="23" x2="34" y2="17" stroke="#517C73" stroke-width="1.2" stroke-dasharray="2,1" opacity="0.7"/>
+    <line x1="22" y1="23" x2="22" y2="12" stroke="#517C73" stroke-width="1.2" stroke-dasharray="2,1" opacity="0.7"/>
+    
+    <!-- Small dots at connection ends -->
+    <circle cx="10" cy="17" r="1.5" fill="#517C73" opacity="0.8"/>
+    <circle cx="34" cy="17" r="1.5" fill="#517C73" opacity="0.8"/>
+    <circle cx="22" cy="12" r="1.5" fill="#517C73" opacity="0.8"/>
+  </g>
+  
+  <!-- Brand text -->
+  <text x="56" y="28" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#234B70" letter-spacing="-0.5">e-Samanvay</text>
+  <text x="57" y="44" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="8.5" font-weight="400" fill="#517C73" letter-spacing="0.3">Integrated Government Services</text>
+</svg>

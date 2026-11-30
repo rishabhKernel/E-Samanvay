@@ -1,0 +1,111 @@
+{% extends "base_dashboard.html" %}
+
+{% block content %}
+<div style="margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+  <div>
+    <h1 style="font-size:1.4rem;font-weight:700;color:var(--color-primary);">My Applications</h1>
+    <p style="font-size:0.875rem;color:var(--color-text-secondary);margin:0;">Track all your submitted applications in one place.</p>
+  </div>
+  <a href="{% url 'services_list' %}" class="btn-primary-es"><i class="bi bi-plus"></i> New Application</a>
+</div>
+
+{# Filter bar #}
+<div class="card-es-static mb-4">
+  <form method="get" class="row g-3 align-items-end">
+    <div class="col-sm-5 col-lg-4">
+      <label class="form-label">Search</label>
+      <div style="position:relative;">
+        <i class="bi bi-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--color-text-secondary);font-size:0.9rem;"></i>
+        <input type="text" name="q" class="form-control" style="padding-left:2.2rem;" placeholder="Reference number or service..." value="{{ query }}">
+      </div>
+    </div>
+    <div class="col-sm-3 col-lg-2">
+      <label class="form-label">Status</label>
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-3 col-lg-3">
+      <label class="form-label">Department</label>
+      <select name="department" class="form-select">
+        <option value="">All Departments</option>
+        {% for dept in departments %}
+        <option value="{{ dept.code }}" {% if dept_filter == dept.code %}selected{% endif %}>{{ dept.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-auto d-flex gap-2">
+      <button type="submit" class="btn-primary-es"><i class="bi bi-funnel"></i> Filter</button>
+      {% if query or status_filter or dept_filter %}
+      <a href="{% url 'my_applications' %}" class="btn-secondary-es"><i class="bi bi-x"></i></a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+{# Results #}
+<div class="card-es-static" style="padding:0;overflow:hidden;">
+  <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--color-border);font-size:0.875rem;color:var(--color-text-secondary);">
+    <strong>{{ applications|length }}</strong> application{% if applications|length != 1 %}s{% endif %} found
+    {% if status_filter %} · Status: <strong>{{ status_filter|title }}</strong>{% endif %}
+  </div>
+  
+  {% if applications %}
+  <div style="overflow-x:auto;">
+    <table class="table-es" style="margin:0;">
+      <thead>
+        <tr>
+          <th>Reference Number</th>
+          <th>Service</th>
+          <th>Department</th>
+          <th>Submitted</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td>
+            <span style="font-family:monospace;font-size:0.82rem;font-weight:700;color:var(--color-primary);">{{ app.reference_number }}</span>
+          </td>
+          <td>
+            <div style="font-weight:600;font-size:0.875rem;">{{ app.service.name }}</div>
+          </td>
+          <td style="font-size:0.82rem;color:var(--color-text-secondary);">{{ app.service.department.name }}</td>
+          <td style="font-size:0.82rem;color:var(--color-text-secondary);">{{ app.submitted_at|date:"d M Y" }}</td>
+          <td>
+            <span class="badge-es badge-{{ app.status }}">{{ app.get_status_display }}</span>
+          </td>
+          <td>
+            <a href="{% url 'application_detail' app.id %}" class="btn-secondary-es" style="font-size:0.78rem;padding:0.3rem 0.75rem;">
+              <i class="bi bi-eye"></i> View
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="bi bi-file-text"></i></div>
+    <div class="empty-state-title">No Applications Found</div>
+    <p style="font-size:0.875rem;color:var(--color-text-secondary);margin-bottom:1rem;">
+      {% if query or status_filter or dept_filter %}
+      No applications match your filters. Try adjusting your search criteria.
+      {% else %}
+      You haven't submitted any applications yet. Browse government services to get started.
+      {% endif %}
+    </p>
+    {% if query or status_filter or dept_filter %}
+    <a href="{% url 'my_applications' %}" class="btn-secondary-es me-2"><i class="bi bi-arrow-left"></i> Clear Filters</a>
+    {% endif %}
+    <a href="{% url 'services_list' %}" class="btn-primary-es"><i class="bi bi-grid"></i> Browse Services</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

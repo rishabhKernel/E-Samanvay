@@ -1,0 +1,328 @@
+{% extends "base_dashboard.html" %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    
+    {# Service Info Card #}
+    <div class="card-es-static mb-4">
+      <div class="d-flex gap-3 align-items-start">
+        <div style="width:52px;height:52px;background:var(--color-secondary);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--color-primary);flex-shrink:0;">
+          <i class="bi {{ service.icon }}"></i>
+        </div>
+        <div>
+          <div style="font-size:0.78rem;font-weight:600;color:var(--color-teal);text-transform:uppercase;letter-spacing:0.5px;">{{ service.department.name }}</div>
+          <h1 style="font-size:1.3rem;font-weight:700;color:var(--color-primary);margin:0.2rem 0;">{{ service.name }}</h1>
+          <p style="font-size:0.875rem;color:var(--color-text-secondary);margin:0;">{{ service.description }}</p>
+        </div>
+      </div>
+      
+      {% if service.eligibility or service.required_documents %}
+      <hr style="border-color:var(--color-border);margin:1rem 0;">
+      <div class="row g-3">
+        {% if service.eligibility %}
+        <div class="col-sm-6">
+          <div style="font-size:0.8rem;font-weight:600;color:var(--color-text);margin-bottom:0.3rem;"><i class="bi bi-check2-circle me-1" style="color:var(--color-teal);"></i>Eligibility</div>
+          <div style="font-size:0.82rem;color:var(--color-text-secondary);">{{ service.eligibility }}</div>
+        </div>
+        {% endif %}
+        {% if service.required_documents %}
+        <div class="col-sm-6">
+          <div style="font-size:0.8rem;font-weight:600;color:var(--color-text);margin-bottom:0.3rem;"><i class="bi bi-paperclip me-1" style="color:var(--color-teal);"></i>Required Documents</div>
+          <div style="font-size:0.82rem;color:var(--color-text-secondary);">{{ service.required_documents }}</div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    
+    {# Application Form #}
+    <div class="card-es-static">
+      <h2 style="font-size:1.1rem;font-weight:700;color:var(--color-primary);margin-bottom:0.5rem;">Application Form</h2>
+      <p style="font-size:0.82rem;color:var(--color-text-secondary);margin-bottom:1.5rem;padding:0.6rem 0.75rem;background:var(--color-secondary);border-radius:6px;">
+        <i class="bi bi-info-circle me-1"></i> Fields marked with <span style="color:var(--color-error);">*</span> are required. Your profile information has been pre-filled where available.
+      </p>
+      
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        
+        {# Common fields - pre-filled #}
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label class="form-label">Full Name <span style="color:var(--color-error);">*</span></label>
+            <input type="text" name="applicant_name" class="form-control" value="{{ user.get_full_name|default:user.username }}" required placeholder="Your full name">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Citizen ID</label>
+            <input type="text" class="form-control" value="{{ profile.citizen_id }}" readonly style="background:var(--color-secondary);font-family:monospace;font-weight:600;cursor:not-allowed;">
+            <div style="font-size:0.75rem;color:var(--color-teal);margin-top:0.2rem;"><i class="bi bi-lock-fill me-1"></i>Auto-filled from your verified profile</div>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Phone Number</label>
+            <input type="text" name="phone" class="form-control" value="{{ profile.phone }}" placeholder="Your contact number">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control" value="{{ user.email }}" readonly style="background:var(--color-secondary);cursor:not-allowed;">
+          </div>
+        </div>
+        
+        <hr style="border-color:var(--color-border);margin:0.5rem 0 1.25rem;">
+        <div style="font-size:0.85rem;font-weight:600;color:var(--color-primary);margin-bottom:1rem;"><i class="bi bi-clipboard-data me-1"></i> Service-Specific Information</div>
+        
+        {# Service-specific fields #}
+        {% if service.slug == 'scholarship-application' %}
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label">Institution / College Name <span style="color:var(--color-error);">*</span></label>
+            <input type="text" name="institution" class="form-control" required placeholder="Name of your educational institution">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Course / Program <span style="color:var(--color-error);">*</span></label>
+            <input type="text" name="course" class="form-control" required placeholder="e.g., B.Tech Computer Science">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Annual Family Income (₹) <span style="color:var(--color-error);">*</span></label>
+            <input type="number" name="annual_income" class="form-control" required placeholder="e.g., 300000" min="0">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Last Academic Percentage <span style="color:var(--color-error);">*</span></label>
+            <input type="number" name="academic_percentage" class="form-control" required placeholder="e.g., 85.5" min="0" max="100" step="0.1">
+          </div>
+        </div>
+        
+        {% elif service.slug == 'income-certificate' %}
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Residential Address <span style="color:var(--color-error);">*</span></label>
+            <textarea name="address" class="form-control" rows="2" required placeholder="Enter your complete address">{{ profile.address }}</textarea>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Annual Family Income (₹) <span style="color:var(--color-error);">*</span></label>
+            <input type="number" name="annual_income" class="form-control" required placeholder="e.g., 300000" min="0">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Occupation <span style="color:var(--color-error);">*</span></label>
+            <select name="occupation" class="form-select" required>
+              <option value="">Select Occupation</option>
+              <option>Government Employee</option>
+              <option>Private Sector Employee</option>
+              <option>Self Employed / Business</option>
+              <option>Farmer / Agricultural</option>
+              <option>Skilled Labour</option>
+              <option>Unskilled Labour</option>
+              <option>Unemployed</option>
+              <option>Retired</option>
+            </select>
+          </div>
+        </div>
+        
+        {% elif service.slug == 'caste-certificate' %}
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Residential Address <span style="color:var(--color-error);">*</span></label>
+            <textarea name="address" class="form-control" rows="2" required placeholder="Enter your complete address">{{ profile.address }}</textarea>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Caste Category <span style="color:var(--color-error);">*</span></label>
+            <select name="caste_category" class="form-select" required>
+              <option value="">Select Category</option>
+              <option value="SC">Scheduled Caste (SC)</option>
+              <option value="ST">Scheduled Tribe (ST)</option>
+              <option value="OBC">Other Backward Class (OBC)</option>
+              <option value="OBC-A">OBC-A</option>
+              <option value="OBC-B">OBC-B</option>
+              <option value="VJNT">VJNT</option>
+              <option value="SBC">Special Backward Class (SBC)</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Annual Family Income (₹)</label>
+            <input type="number" name="annual_income" class="form-control" placeholder="e.g., 300000" min="0">
+          </div>
+        </div>
+        
+        {% elif service.slug == 'health-scheme-registration' %}
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label">Date of Birth <span style="color:var(--color-error);">*</span></label>
+            <input type="date" name="date_of_birth" class="form-control" required value="{{ profile.date_of_birth|date:'Y-m-d' }}">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Gender</label>
+            <select name="gender" class="form-select">
+              <option value="">Select Gender</option>
+              <option value="male" {% if profile.gender == 'male' %}selected{% endif %}>Male</option>
+              <option value="female" {% if profile.gender == 'female' %}selected{% endif %}>Female</option>
+              <option value="other" {% if profile.gender == 'other' %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Residential Address <span style="color:var(--color-error);">*</span></label>
+            <textarea name="address" class="form-control" rows="2" required placeholder="Enter your complete address">{{ profile.address }}</textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Pre-existing Health Conditions (if any)</label>
+            <textarea name="health_condition" class="form-control" rows="2" placeholder="Mention any existing health conditions (optional)"></textarea>
+          </div>
+        </div>
+        
+        {% elif service.slug == 'employment-registration' %}
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label">Highest Educational Qualification <span style="color:var(--color-error);">*</span></label>
+            <select name="qualification" class="form-select" required>
+              <option value="">Select Qualification</option>
+              <option>Below 10th</option>
+              <option>10th / SSC</option>
+              <option>12th / HSC</option>
+              <option>Diploma</option>
+              <option>B.A. / B.Sc. / B.Com.</option>
+              <option>B.Tech / B.E.</option>
+              <option>M.A. / M.Sc. / M.Com.</option>
+              <option>M.Tech / M.E.</option>
+              <option>MBA / PGDM</option>
+              <option>Ph.D.</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Preferred Employment Type <span style="color:var(--color-error);">*</span></label>
+            <select name="employment_type" class="form-select" required>
+              <option value="">Select Type</option>
+              <option>Full-time</option>
+              <option>Part-time</option>
+              <option>Contract</option>
+              <option>Apprenticeship</option>
+              <option>Internship</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Skills / Technical Expertise</label>
+            <input type="text" name="skills" class="form-control" placeholder="e.g., Python, Data Analysis, Welding, Teaching...">
+          </div>
+        </div>
+        
+        {% elif service.slug == 'pension-application' %}
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label">Date of Birth <span style="color:var(--color-error);">*</span></label>
+            <input type="date" name="date_of_birth" class="form-control" required value="{{ profile.date_of_birth|date:'Y-m-d' }}">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Pension Category <span style="color:var(--color-error);">*</span></label>
+            <select name="pension_category" class="form-select" required>
+              <option value="">Select Category</option>
+              <option value="old_age">Old Age Pension (60+ years)</option>
+              <option value="widow">Widow Pension</option>
+              <option value="disability">Disability Pension</option>
+              <option value="deserted">Deserted Women Pension</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Residential Address <span style="color:var(--color-error);">*</span></label>
+            <textarea name="address" class="form-control" rows="2" required placeholder="Enter your complete address">{{ profile.address }}</textarea>
+          </div>
+        </div>
+        
+        {% else %}
+        <div class="alert-es alert-es-info">
+          <i class="bi bi-info-circle-fill"></i>
+          Please fill in all required details for this service application.
+        </div>
+        {% endif %}
+        
+        {# Document Upload #}
+        <hr style="border-color:var(--color-border);margin:1.25rem 0;">
+        <div>
+          <label class="form-label"><i class="bi bi-paperclip me-1"></i>Upload Supporting Document</label>
+          <input type="file" name="document" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+          <div style="font-size:0.78rem;color:var(--color-text-secondary);margin-top:0.3rem;">
+            Accepted formats: PDF, JPG, PNG. Maximum size: 5MB.
+          </div>
+        </div>
+        
+        {# Declaration #}
+        <div style="background:var(--color-secondary);border-radius:8px;padding:1rem;margin-top:1.25rem;font-size:0.82rem;color:var(--color-text-secondary);">
+          <label style="display:flex;align-items:flex-start;gap:0.6rem;cursor:pointer;" id="declaration-label">
+            <input type="checkbox" id="declaration" required style="margin-top:3px;flex-shrink:0;">
+            <span>I declare that all information provided in this application is true and correct to the best of my knowledge. I understand that providing false information may result in rejection of this application.</span>
+          </label>
+        </div>
+        
+        <div class="d-flex gap-3 mt-4 flex-wrap">
+          <button type="submit" class="btn-primary-es" style="padding:0.65rem 2rem;font-size:0.95rem;" id="submit-btn">
+            <i class="bi bi-send"></i> Submit Application
+          </button>
+          <a href="{% url 'services_list' %}" class="btn-secondary-es" style="padding:0.65rem 1.5rem;font-size:0.95rem;">
+            <i class="bi bi-arrow-left"></i> Back to Services
+          </a>
+        </div>
+      </form>
+    </div>
+    
+  </div>
+  
+  {# Right sidebar #}
+  <div class="col-lg-4">
+    
+    {# Processing time #}
+    <div class="card-es-static mb-3">
+      <h3 style="font-size:0.9rem;font-weight:700;color:var(--color-text);margin-bottom:0.75rem;"><i class="bi bi-clock me-1" style="color:var(--color-primary);"></i>Processing Information</h3>
+      <div style="font-size:0.85rem;color:var(--color-text-secondary);">
+        <div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--color-border);">
+          <span>Processing Time</span><strong style="color:var(--color-text);">{{ service.processing_time }}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--color-border);">
+          <span>Department</span><strong style="color:var(--color-text);">{{ service.department.name }}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.4rem 0;">
+          <span>Application Fee</span><strong style="color:var(--color-teal);">Free</strong>
+        </div>
+      </div>
+    </div>
+    
+    {# Citizen ID info #}
+    <div class="card-es-static mb-3" style="border-left:3px solid var(--color-teal);">
+      <h3 style="font-size:0.9rem;font-weight:700;color:var(--color-teal);margin-bottom:0.6rem;"><i class="bi bi-shield-check me-1"></i>Shared Citizen Profile</h3>
+      <p style="font-size:0.8rem;color:var(--color-text-secondary);margin-bottom:0.75rem;">Your information is retrieved from the shared citizen registry. Fields like name, email, and address are pre-filled automatically — you don't need to re-enter them.</p>
+      <div style="font-size:0.8rem;padding:0.5rem 0.75rem;background:var(--color-secondary);border-radius:6px;">
+        <span style="color:var(--color-text-secondary);">Your Citizen ID: </span>
+        <strong style="font-family:monospace;color:var(--color-primary);">{{ profile.citizen_id }}</strong>
+      </div>
+    </div>
+    
+    {% if service.slug == 'scholarship-application' %}
+    <div class="card-es-static mb-3" style="border-left:3px solid var(--color-primary);">
+      <h3 style="font-size:0.9rem;font-weight:700;color:var(--color-primary);margin-bottom:0.6rem;"><i class="bi bi-diagram-3 me-1"></i>Automated Verification</h3>
+      <p style="font-size:0.8rem;color:var(--color-text-secondary);">When you submit this scholarship application, e-Samanvay will automatically:</p>
+      <ol style="font-size:0.8rem;color:var(--color-text-secondary);padding-left:1.2rem;margin-top:0.5rem;">
+        <li>Verify your identity via the Shared Citizen Registry API</li>
+        <li>Request income verification from the Revenue Department API</li>
+        <li>Log all integration activities</li>
+      </ol>
+    </div>
+    {% endif %}
+    
+    {# Help #}
+    <div class="card-es-static" style="background:var(--color-secondary);">
+      <h3 style="font-size:0.9rem;font-weight:700;color:var(--color-text);margin-bottom:0.6rem;"><i class="bi bi-question-circle me-1" style="color:var(--color-primary);"></i>Need Help?</h3>
+      <p style="font-size:0.8rem;color:var(--color-text-secondary);margin-bottom:0.5rem;">Need assistance with your application or required documents? Contact our citizen support helpdesk.</p>
+      <a href="{% url 'contact' %}" class="btn-secondary-es" style="font-size:0.8rem;padding:0.3rem 0.9rem;"><i class="bi bi-envelope"></i> Contact</a>
+    </div>
+    
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('submit-btn')?.addEventListener('click', function(e) {
+  const decl = document.getElementById('declaration');
+  if (!decl || !decl.checked) {
+    e.preventDefault();
+    alert('Please check the declaration box before submitting your application.');
+    decl?.focus();
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,193 @@
+{% extends "base_dashboard.html" %}
+
+{% block content %}
+<div style="margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+  {% if profile and profile.role in 'official,admin' or user.is_staff %}
+  <a href="{% url 'admin_dashboard' %}" style="color:var(--color-text-secondary);font-size:0.875rem;text-decoration:none;display:flex;align-items:center;gap:0.3rem;">
+    <i class="bi bi-arrow-left"></i> Back to Dashboard
+  </a>
+  {% else %}
+  <a href="{% url 'my_applications' %}" style="color:var(--color-text-secondary);font-size:0.875rem;text-decoration:none;display:flex;align-items:center;gap:0.3rem;">
+    <i class="bi bi-arrow-left"></i> Back to Applications
+  </a>
+  {% endif %}
+  <span style="color:var(--color-border);">|</span>
+  <span style="font-size:0.875rem;color:var(--color-text-secondary);">Application Details</span>
+</div>
+
+<div class="row g-4">
+  
+  {# Left: Application info #}
+  <div class="col-lg-8">
+    
+    {# Header card #}
+    <div class="card-es-static mb-4">
+      <div class="d-flex flex-wrap gap-3 justify-content-between align-items-start mb-3">
+        <div>
+          <div style="font-size:0.78rem;color:var(--color-text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.3rem;">Application Reference</div>
+          <div style="font-size:1.3rem;font-weight:800;font-family:monospace;color:var(--color-primary);">{{ application.reference_number }}</div>
+        </div>
+        <span class="badge-es badge-{{ application.status }}" style="font-size:0.85rem;padding:0.4em 1em;">
+          {{ application.get_status_display }}
+        </span>
+      </div>
+      
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <div style="font-size:0.78rem;color:var(--color-text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Service</div>
+          <div style="font-weight:600;color:var(--color-text);margin-top:0.2rem;">{{ application.service.name }}</div>
+        </div>
+        <div class="col-sm-6">
+          <div style="font-size:0.78rem;color:var(--color-text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Department</div>
+          <div style="font-weight:600;color:var(--color-text);margin-top:0.2rem;">{{ application.service.department.name }}</div>
+        </div>
+        <div class="col-sm-6">
+          <div style="font-size:0.78rem;color:var(--color-text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Submitted On</div>
+          <div style="font-weight:600;color:var(--color-text);margin-top:0.2rem;">{{ application.submitted_at|date:"d F Y, g:i A" }}</div>
+        </div>
+        <div class="col-sm-6">
+          <div style="font-size:0.78rem;color:var(--color-text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Last Updated</div>
+          <div style="font-weight:600;color:var(--color-text);margin-top:0.2rem;">{{ application.updated_at|date:"d F Y, g:i A" }}</div>
+        </div>
+      </div>
+      
+      {% if application.department_remarks %}
+      <div style="margin-top:1rem;padding:0.75rem 1rem;background:{% if application.status == 'approved' %}#D1FAE5{% elif application.status == 'rejected' %}#FEE2E2{% else %}var(--color-secondary){% endif %};border-radius:8px;border-left:3px solid {% if application.status == 'approved' %}#27845A{% elif application.status == 'rejected' %}#C55353{% else %}var(--color-primary){% endif %};">
+        <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:{% if application.status == 'approved' %}#27845A{% elif application.status == 'rejected' %}#C55353{% else %}var(--color-primary){% endif %};margin-bottom:0.3rem;">
+          <i class="bi bi-chat-left-text me-1"></i>Official Remarks
+        </div>
+        <div style="font-size:0.875rem;color:var(--color-text);">{{ application.department_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
+    
+    {# Application Timeline #}
+    <div class="card-es-static mb-4">
+      <h2 style="font-size:1rem;font-weight:700;color:var(--color-text);margin-bottom:1.5rem;">
+        <i class="bi bi-clock-history me-2" style="color:var(--color-primary);"></i>Application Progress
+      </h2>
+      
+      <div class="timeline-container">
+        {% for step in timeline %}
+        <div class="timeline-item">
+          <div class="timeline-dot {% if step.status == 'completed' %}completed{% elif step.status == 'rejected' %}rejected{% else %}pending{% endif %}">
+            {% if step.status == 'completed' %}
+            <i class="bi bi-check" style="font-size:0.65rem;"></i>
+            {% elif step.status == 'rejected' %}
+            <i class="bi bi-x" style="font-size:0.65rem;"></i>
+            {% endif %}
+          </div>
+          <div>
+            <div class="timeline-title" style="{% if step.status == 'pending' %}color:var(--color-text-secondary);{% endif %}">
+              <i class="bi {{ step.icon }} me-1" style="font-size:0.9rem;"></i>
+              {{ step.label }}
+            </div>
+            {% with history_map|default:'' as hmap %}
+            {% for h in status_history %}
+            {% if h.new_status == step.key %}
+            <div class="timeline-time">{{ h.timestamp|date:"d M Y, g:i A" }}</div>
+            {% if h.remarks %}
+            <div style="font-size:0.8rem;color:var(--color-text-secondary);margin-top:0.3rem;padding:0.4rem 0.6rem;background:var(--color-secondary);border-radius:4px;">{{ h.remarks }}</div>
+            {% endif %}
+            {% endif %}
+            {% endfor %}
+            {% endwith %}
+            {% if step.status == 'pending' %}
+            <div class="timeline-time">Pending</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    
+    {# Form Data submitted #}
+    {% if application.form_data %}
+    <div class="card-es-static">
+      <h2 style="font-size:1rem;font-weight:700;color:var(--color-text);margin-bottom:1rem;">
+        <i class="bi bi-clipboard-data me-2" style="color:var(--color-primary);"></i>Submitted Information
+      </h2>
+      <div style="font-size:0.82rem;">
+        {% for key, value in application.form_data.items %}
+        {% if value and key != 'citizen_id' %}
+        <div style="display:flex;gap:1rem;padding:0.4rem 0;border-bottom:1px solid var(--color-border);">
+          <div style="color:var(--color-text-secondary);min-width:160px;text-transform:capitalize;font-weight:500;">{{ key|cut:"_"|title }}</div>
+          <div style="color:var(--color-text);font-weight:500;">{{ value }}</div>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    
+  </div>
+  
+  {# Right: Citizen info & Document #}
+  <div class="col-lg-4">
+    
+    {# Applicant info #}
+    <div class="card-es-static mb-3">
+      <h3 style="font-size:0.9rem;font-weight:700;color:var(--color-text);margin-bottom:0.75rem;">
+        <i class="bi bi-person me-1" style="color:var(--color-primary);"></i>Applicant Information
+      </h3>
+      <div style="font-size:0.82rem;">
+        <div style="display:flex;justify-content:space-between;padding:0.35rem 0;border-bottom:1px solid var(--color-border);">
+          <span style="color:var(--color-text-secondary);">Name</span>
+          <strong>{{ application.citizen.get_full_name|default:application.citizen.username }}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.35rem 0;border-bottom:1px solid var(--color-border);">
+          <span style="color:var(--color-text-secondary);">Citizen ID</span>
+          <strong style="font-family:monospace;font-size:0.78rem;color:var(--color-primary);">{{ application.citizen.citizen_profile.citizen_id }}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.35rem 0;">
+          <span style="color:var(--color-text-secondary);">Email</span>
+          <strong style="font-size:0.78rem;">{{ application.citizen.email }}</strong>
+        </div>
+      </div>
+    </div>
+    
+    {# Document #}
+    {% if application.document %}
+    <div class="card-es-static mb-3">
+      <h3 style="font-size:0.9rem;font-weight:700;color:var(--color-text);margin-bottom:0.75rem;">
+        <i class="bi bi-paperclip me-1" style="color:var(--color-primary);"></i>Attached Document
+      </h3>
+      <div style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:var(--color-secondary);border-radius:8px;">
+        <i class="bi bi-file-earmark-pdf" style="font-size:1.5rem;color:var(--color-error);"></i>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:0.82rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ application.document_name|default:"Document" }}</div>
+        </div>
+        <a href="{{ application.document.url }}" target="_blank" class="btn-secondary-es" style="font-size:0.78rem;padding:0.3rem 0.6rem;">
+          <i class="bi bi-download"></i>
+        </a>
+      </div>
+    </div>
+    {% endif %}
+    
+    {# Actions #}
+    <div class="card-es-static" style="background:var(--color-secondary);">
+      <h3 style="font-size:0.9rem;font-weight:700;color:var(--color-text);margin-bottom:0.75rem;">Actions</h3>
+      <div class="d-flex flex-column gap-2">
+        {% if profile and profile.role in 'official,admin' or user.is_staff %}
+        <a href="{% url 'admin_dashboard' %}" class="btn-secondary-es" style="justify-content:center;">
+          <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+        <a href="{% url 'process_application' application.id %}" class="btn-primary-es" style="justify-content:center;">
+          <i class="bi bi-pencil-square"></i> Process Application
+        </a>
+        {% else %}
+        <a href="{% url 'my_applications' %}" class="btn-secondary-es" style="justify-content:center;">
+          <i class="bi bi-arrow-left"></i> All Applications
+        </a>
+        {% if application.status not in 'approved,rejected' %}
+        <a href="{% url 'services_list' %}" class="btn-primary-es" style="justify-content:center;">
+          <i class="bi bi-grid"></i> Apply for Another
+        </a>
+        {% endif %}
+        {% endif %}
+      </div>
+    </div>
+    
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,255 @@
+{% extends "base_dashboard.html" %}
+
+{% block content %}
+
+{# Greeting #}
+<div style="margin-bottom:1.75rem;">
+  <h1 style="font-size:1.5rem;font-weight:700;color:var(--color-primary);">Welcome back, {{ user.first_name|default:user.username }} 👋</h1>
+  <p style="color:var(--color-text-secondary);font-size:0.9rem;margin-top:0.25rem;">Manage your government services and track your applications from one place.</p>
+</div>
+
+{# Stats #}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-card-icon" style="background:#EFF6FF;color:#3B82F6;"><i class="bi bi-file-text"></i></div>
+      <div>
+        <div class="stat-card-value">{{ total_apps }}</div>
+        <div class="stat-card-label">Total Applications</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-card-icon" style="background:#FEF3C7;color:#D97706;"><i class="bi bi-clock-history"></i></div>
+      <div>
+        <div class="stat-card-value" style="color:#D97706;">{{ pending_apps }}</div>
+        <div class="stat-card-label">Pending Applications</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-card-icon" style="background:#D1FAE5;color:#27845A;"><i class="bi bi-check-circle"></i></div>
+      <div>
+        <div class="stat-card-value" style="color:#27845A;">{{ approved_apps }}</div>
+        <div class="stat-card-label">Approved Applications</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-card-icon" style="background:#FEE2E2;color:#C55353;"><i class="bi bi-x-circle"></i></div>
+      <div>
+        <div class="stat-card-value" style="color:#C55353;">{{ rejected_apps }}</div>
+        <div class="stat-card-label">Rejected Applications</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  {# Recent Applications #}
+  <div class="col-lg-8">
+    <div class="card-es-static" style="padding:0;overflow:hidden;">
+      <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-between;">
+        <h2 style="font-size:1rem;font-weight:700;color:var(--color-text);margin:0;">
+          <i class="bi bi-clock-history me-2" style="color:var(--color-primary);"></i>Recent Applications
+        </h2>
+        <a href="{% url 'my_applications' %}" class="btn-secondary-es" style="font-size:0.8rem;padding:0.3rem 0.9rem;">View All</a>
+      </div>
+      
+      {% if recent_apps %}
+      <div style="overflow-x:auto;">
+        <table class="table-es" style="margin:0;">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Service</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for app in recent_apps %}
+            <tr>
+              <td style="font-family:monospace;font-size:0.82rem;font-weight:600;color:var(--color-primary);">{{ app.reference_number }}</td>
+              <td>
+                <div style="font-size:0.875rem;font-weight:600;">{{ app.service.name }}</div>
+                <div style="font-size:0.75rem;color:var(--color-text-secondary);">{{ app.service.department.name }}</div>
+              </td>
+              <td>
+                <span class="badge-es badge-{{ app.status }}">
+                  {{ app.get_status_display }}
+                </span>
+              </td>
+              <td style="font-size:0.8rem;color:var(--color-text-secondary);">{{ app.submitted_at|date:"d M Y" }}</td>
+              <td>
+                <a href="{% url 'application_detail' app.id %}" class="btn-secondary-es" style="font-size:0.78rem;padding:0.25rem 0.65rem;">View</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon"><i class="bi bi-file-text"></i></div>
+        <div class="empty-state-title">No Applications Yet</div>
+        <p style="font-size:0.875rem;color:var(--color-text-secondary);margin-bottom:1rem;">You haven't submitted any applications. Browse available services and apply now.</p>
+        <a href="{% url 'services_list' %}" class="btn-primary-es"><i class="bi bi-grid"></i> Browse Services</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  
+  {# Chart #}
+  <div class="col-lg-4">
+    <div class="card-es-static" style="height:100%;">
+      <h2 style="font-size:1rem;font-weight:700;color:var(--color-text);margin-bottom:1.25rem;">
+        <i class="bi bi-pie-chart me-2" style="color:var(--color-primary);"></i>Application Status
+      </h2>
+      {% if total_apps > 0 %}
+      <div style="height:200px;position:relative;">
+        <canvas id="statusChart"></canvas>
+      </div>
+      {% else %}
+      <div class="empty-state" style="padding:2rem 1rem;">
+        <div class="empty-state-icon" style="font-size:2rem;"><i class="bi bi-pie-chart"></i></div>
+        <div style="font-size:0.85rem;color:var(--color-text-secondary);">Chart will appear after you submit applications.</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{# Profile & Notifications row #}
+<div class="row g-4 mb-4">
+  {# My Profile card #}
+  <div class="col-md-6">
+    <div class="card-es-static">
+      <h2 style="font-size:1rem;font-weight:700;color:var(--color-text);margin-bottom:1rem;">
+        <i class="bi bi-person-circle me-2" style="color:var(--color-primary);"></i>My Profile
+      </h2>
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div style="width:52px;height:52px;background:var(--color-secondary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;color:var(--color-primary);flex-shrink:0;">
+          {{ user.first_name|first|upper|default:user.username|first|upper }}
+        </div>
+        <div>
+          <div style="font-weight:700;color:var(--color-text);">{{ user.get_full_name|default:user.username }}</div>
+          <div style="font-size:0.8rem;color:var(--color-text-secondary);">{{ user.email }}</div>
+          <div style="font-size:0.75rem;color:var(--color-teal);font-weight:600;margin-top:0.2rem;">{{ profile.get_role_display }}</div>
+        </div>
+      </div>
+      <div style="background:var(--color-secondary);border-radius:8px;padding:0.75rem;font-size:0.82rem;">
+        <div style="display:flex;justify-content:space-between;padding:0.3rem 0;border-bottom:1px solid var(--color-border);">
+          <span style="color:var(--color-text-secondary);">Citizen ID</span>
+          <span style="font-weight:600;font-family:monospace;color:var(--color-primary);">{{ profile.citizen_id }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.3rem 0;border-bottom:1px solid var(--color-border);">
+          <span style="color:var(--color-text-secondary);">Phone</span>
+          <span style="font-weight:600;">{{ profile.phone|default:"Not set" }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.3rem 0;">
+          <span style="color:var(--color-text-secondary);">Member Since</span>
+          <span style="font-weight:600;">{{ profile.created_at|date:"M Y" }}</span>
+        </div>
+      </div>
+      <a href="{% url 'profile' %}" class="btn-secondary-es mt-3" style="font-size:0.85rem;padding:0.4rem 1rem;">
+        <i class="bi bi-pencil"></i> Update Profile
+      </a>
+    </div>
+  </div>
+  
+  {# Quick Actions + Notifications #}
+  <div class="col-md-6">
+    <div class="card-es-static mb-3">
+      <h2 style="font-size:1rem;font-weight:700;color:var(--color-text);margin-bottom:1rem;">
+        <i class="bi bi-lightning me-2" style="color:var(--color-primary);"></i>Quick Actions
+      </h2>
+      <div class="row g-2">
+        <div class="col-6">
+          <a href="{% url 'services_list' %}" class="btn-primary-es w-100" style="justify-content:center;padding:0.6rem;font-size:0.85rem;flex-direction:column;height:70px;gap:0.3rem;border-radius:10px;">
+            <i class="bi bi-grid" style="font-size:1.3rem;"></i> Browse Services
+          </a>
+        </div>
+        <div class="col-6">
+          <a href="{% url 'my_applications' %}" class="btn-secondary-es w-100" style="justify-content:center;padding:0.6rem;font-size:0.85rem;flex-direction:column;height:70px;gap:0.3rem;border-radius:10px;">
+            <i class="bi bi-file-text" style="font-size:1.3rem;"></i> My Applications
+          </a>
+        </div>
+        <div class="col-6">
+          <a href="{% url 'integration_dashboard' %}" class="btn-secondary-es w-100" style="justify-content:center;padding:0.6rem;font-size:0.85rem;flex-direction:column;height:70px;gap:0.3rem;border-radius:10px;">
+            <i class="bi bi-diagram-3" style="font-size:1.3rem;"></i> Integration
+          </a>
+        </div>
+        <div class="col-6">
+          <a href="{% url 'profile' %}" class="btn-secondary-es w-100" style="justify-content:center;padding:0.6rem;font-size:0.85rem;flex-direction:column;height:70px;gap:0.3rem;border-radius:10px;">
+            <i class="bi bi-person-gear" style="font-size:1.3rem;"></i> My Profile
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    {# Recent Notifications #}
+    {% if notifications %}
+    <div class="card-es-static" style="padding:1.25rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+        <h2 style="font-size:0.9rem;font-weight:700;color:var(--color-text);margin:0;"><i class="bi bi-bell me-1" style="color:var(--color-primary);"></i> Recent Notifications</h2>
+        <a href="{% url 'notifications' %}" style="font-size:0.78rem;color:var(--color-primary);">View all</a>
+      </div>
+      {% for notif in notifications %}
+      <div style="display:flex;gap:0.6rem;align-items:flex-start;padding:0.5rem 0;border-bottom:1px solid var(--color-border);">
+        <i class="bi bi-bell-fill" style="color:var(--color-primary);font-size:0.8rem;margin-top:3px;flex-shrink:0;"></i>
+        <div>
+          <div style="font-size:0.82rem;font-weight:600;color:var(--color-text);">{{ notif.title|truncatewords:8 }}</div>
+          <div style="font-size:0.75rem;color:var(--color-text-secondary);">{{ notif.created_at|timesince }} ago</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{# Available Services #}
+<div class="card-es-static" style="padding:0;overflow:hidden;">
+  <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-between;">
+    <h2 style="font-size:1rem;font-weight:700;color:var(--color-text);margin:0;">
+      <i class="bi bi-grid me-2" style="color:var(--color-primary);"></i>Available Government Services
+    </h2>
+    <a href="{% url 'services_list' %}" class="btn-secondary-es" style="font-size:0.8rem;padding:0.3rem 0.9rem;">All Services</a>
+  </div>
+  <div class="row g-0">
+    {% for service in services %}
+    <div class="col-sm-6 col-lg-4" style="border-right:1px solid var(--color-border);border-bottom:1px solid var(--color-border);padding:1.25rem;">
+      <div class="d-flex gap-3 align-items-start">
+        <div style="width:40px;height:40px;background:var(--color-secondary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--color-primary);font-size:1.1rem;flex-shrink:0;">
+          <i class="bi {{ service.icon }}"></i>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:0.875rem;font-weight:600;color:var(--color-text);">{{ service.name }}</div>
+          <div style="font-size:0.75rem;color:var(--color-teal);font-weight:500;margin-bottom:0.5rem;">{{ service.department.name }}</div>
+          <a href="{% url 'apply_service' service.id %}" class="btn-primary-es" style="font-size:0.78rem;padding:0.3rem 0.75rem;">Apply Now</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+{% if total_apps > 0 %}
+document.addEventListener('DOMContentLoaded', function() {
+  const ctx = document.getElementById('statusChart');
+  if (ctx && typeof Chart !== 'undefined') {
+    initDashboardChart(ctx, {{ status_data|safe }});
+  }
+});
+{% endif %}
+</script>
+{% endblock %}

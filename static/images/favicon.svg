@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <rect width="32" height="32" rx="6" fill="#234B70"/>
+  <!-- Pillars -->
+  <polygon points="16,4 6,11 26,11" fill="white"/>
+  <rect x="8" y="11" width="3" height="11" fill="white"/>
+  <rect x="14.5" y="11" width="3" height="11" fill="white"/>
+  <rect x="21" y="11" width="3" height="11" fill="white"/>
+  <rect x="6" y="22" width="20" height="2" rx="1" fill="white"/>
+  <!-- Center node (teal) -->
+  <circle cx="16" cy="16.5" r="2.8" fill="#517C73"/>
+</svg>
